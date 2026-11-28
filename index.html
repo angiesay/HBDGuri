@@ -1,0 +1,873 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff5f4">
+<title>The Light of Love | Happy Birthday Guri</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --pink:#c08091;
+  --rose:#a96b7d;
+  --cream:#fff9f3;
+  --gold:#c7a66d;
+  --text:#765660;
+  --soft:#f8e7e9;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:linear-gradient(145deg,#fff9f3,#f8e8ed,#fff5e6);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;
+  text-align:center;
+  overflow-x:hidden;
+}
+
+h1,h2,h3 {
+  font-family:'Playfair Display',serif;
+  font-weight:400;
+}
+
+h1 {
+  color:var(--rose);
+  font-size:clamp(43px,10vw,72px);
+  line-height:1.1;
+  margin:12px 0;
+}
+
+h2 {
+  color:var(--rose);
+  font-size:32px;
+}
+
+p { line-height:1.85; }
+
+button {
+  border:0;
+  border-radius:30px;
+  background:var(--pink);
+  color:white;
+  padding:15px 24px;
+  font-weight:700;
+  font-size:13px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+button:active { transform:scale(.96); }
+
+button:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.screen {
+  display:none;
+  min-height:100vh;
+  padding:35px 16px;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+}
+
+.screen.active { display:flex; }
+
+.card {
+  width:min(100%,520px);
+  padding:30px 23px;
+  background:#ffffffdf;
+  border:1px solid #efd9dd;
+  border-radius:25px;
+  box-shadow:0 15px 50px #986c7618;
+}
+
+.label {
+  color:var(--gold);
+  letter-spacing:4px;
+  font-size:10px;
+  text-transform:uppercase;
+  margin-bottom:18px;
+}
+
+.flower {
+  font-size:55px;
+  animation:float 3s ease-in-out infinite;
+}
+
+.small {
+  font-size:12px;
+  color:#a8888c;
+}
+
+#musicButton {
+  position:fixed;
+  top:12px;
+  right:12px;
+  z-index:30;
+  padding:11px 16px;
+  background:white;
+  color:var(--rose);
+  border:1px solid #efd9dd;
+  box-shadow:0 3px 15px #0001;
+}
+
+#board {
+  display:grid;
+  grid-template-columns:repeat(13,1fr);
+  width:100%;
+  aspect-ratio:13/11;
+  background:#fff6ee;
+  border:5px solid #e7cbd1;
+  border-radius:14px;
+  overflow:hidden;
+  touch-action:none;
+}
+
+.tile {
+  min-width:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:clamp(12px,4vw,22px);
+  user-select:none;
+}
+
+.wall {
+  background:#d8b7c4;
+  border:1px solid #cda8b5;
+}
+
+.floor {
+  background:#fff8ef;
+}
+
+#score {
+  color:var(--rose);
+  font-weight:700;
+  margin:12px 0;
+}
+
+#lives {
+  font-size:20px;
+  letter-spacing:5px;
+  margin:8px;
+}
+
+.controls {
+  display:grid;
+  grid-template-columns:repeat(3,64px);
+  justify-content:center;
+  gap:7px;
+  margin:20px auto;
+}
+
+.controls button {
+  padding:13px 0;
+  border-radius:16px;
+  font-size:23px;
+  margin:0;
+  background:#c38b9a;
+}
+
+.controls button:nth-child(1) { grid-column:2; }
+.controls button:nth-child(2) { grid-column:1;grid-row:2; }
+.controls button:nth-child(3) { grid-column:2;grid-row:2; }
+.controls button:nth-child(4) { grid-column:3;grid-row:2; }
+
+#gameMessage {
+  min-height:35px;
+  font-size:13px;
+  color:var(--rose);
+}
+
+.progress {
+  width:100%;
+  height:8px;
+  background:#f0dce1;
+  border-radius:20px;
+  overflow:hidden;
+  margin:12px 0;
+}
+
+#progressBar {
+  height:100%;
+  width:0;
+  background:#bd8292;
+  transition:.3s;
+}
+
+.letter {
+  background:#fff8f2;
+  border:1px solid #f0e0dc;
+  padding:23px;
+  border-radius:17px;
+  text-align:left;
+  line-height:2;
+  margin:20px 0;
+  font-size:14px;
+}
+
+textarea {
+  width:100%;
+  min-height:150px;
+  padding:17px;
+  border:1px solid #ead0d5;
+  border-radius:15px;
+  background:#fffaf7;
+  color:var(--text);
+  font:16px 'DM Sans',sans-serif;
+  line-height:1.7;
+  resize:vertical;
+}
+
+textarea:focus {
+  outline:2px solid #d7a7b3;
+}
+
+#personalMessage {
+  display:none;
+  background:#fff0f2;
+  border-radius:16px;
+  padding:24px;
+  margin-top:18px;
+  white-space:pre-wrap;
+  line-height:2;
+  font-family:'Playfair Display',serif;
+  font-size:18px;
+}
+
+.confetti {
+  position:fixed;
+  top:-30px;
+  z-index:100;
+  pointer-events:none;
+  animation:fall 4s linear forwards;
+}
+
+footer {
+  margin-top:25px;
+  color:#ae9091;
+  font-size:11px;
+}
+
+@keyframes float {
+  50% { transform:translateY(-10px); }
+}
+
+@keyframes fall {
+  to {
+    transform:translateY(110vh) rotate(500deg);
+    opacity:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<audio id="worship" loop>
+  <source src="worship.mp3" type="audio/mpeg">
+</audio>
+
+<button id="musicButton" onclick="toggleMusic()">
+  ♫ Play worship
+</button>
+
+<!-- WELCOME SCREEN -->
+
+<section class="screen active" id="welcome">
+  <div class="card">
+    <div class="flower">🕊️</div>
+    <div class="label">A special birthday adventure</div>
+
+    <h1>The Light<br><i>of Love</i></h1>
+
+    <p>
+      A little journey dedicated to a beautiful soul
+      who has brought so much love and kindness
+      into the lives of others.
+    </p>
+
+    <div style="font-size:32px;margin:25px">
+      ✝️ 💗 🌸
+    </div>
+
+    <p>
+      Collect the treasures of love, spread kindness
+      and discover your birthday surprise!
+    </p>
+
+    <button onclick="startGame()">
+      BEGIN YOUR ADVENTURE ✨
+    </button>
+
+    <footer>Made with love for Guri ♡</footer>
+  </div>
+</section>
+
+<!-- GAME SCREEN -->
+
+<section class="screen" id="game">
+  <div class="card">
+
+    <div class="label">Level 1 · Garden of blessings</div>
+    <h2>Let your light shine!</h2>
+
+    <p class="small">
+      Guide your little dove through the garden.
+      Collect all eight treasures and avoid the gloomy clouds!
+    </p>
+
+    <div id="score">✨ Treasures: 0 / 8</div>
+    <div id="lives">❤️ ❤️ ❤️</div>
+
+    <div class="progress">
+      <div id="progressBar"></div>
+    </div>
+
+    <div id="board"></div>
+
+    <div id="gameMessage">
+      Your adventure begins here! 🌷
+    </div>
+
+    <div class="controls">
+      <button onclick="movePlayer(0,-1)">↑</button>
+      <button onclick="movePlayer(-1,0)">←</button>
+      <button onclick="movePlayer(0,1)">↓</button>
+      <button onclick="movePlayer(1,0)">→</button>
+    </div>
+
+    <p class="small">
+      Use the arrows or swipe across the garden.
+    </p>
+
+    <button style="background:#e8d9d5;color:#765b60"
+      onclick="startGame()">
+      ↻ Restart adventure
+    </button>
+
+  </div>
+</section>
+
+<!-- GAME OVER SCREEN -->
+
+<section class="screen" id="gameover">
+  <div class="card">
+    <div class="flower">🌷</div>
+    <h2>Let's try again!</h2>
+    <p>
+      Even the most beautiful journeys have little
+      obstacles. Your blessings are waiting for you.
+    </p>
+    <button onclick="startGame()">TRY AGAIN ♡</button>
+  </div>
+</section>
+
+<!-- FINAL BIRTHDAY SCREEN -->
+
+<section class="screen" id="ending">
+  <div class="card">
+
+    <div class="flower">🕊️</div>
+    <div class="label">All eight blessings collected!</div>
+
+    <h1 style="font-size:48px">
+      You are a blessing!
+    </h1>
+
+    <p>
+      You found all the treasures.
+      But the greatest treasure was never hidden
+      in the garden.
+    </p>
+
+    <p style="font-family:'Playfair Display';font-style:italic;font-size:22px;color:#b77888">
+      It is the love you have shared with all of us Guri and the world ❤️
+    </p>
+
+    <div class="letter">
+
+      <h2 style="text-align:center">Dear Pastor Guri,</h2>
+
+      Today, we celebrate you.
+
+      We celebrate your beautiful heart, your kindness,
+      your patience and the warmth you bring into
+      the lives of so many people.
+
+      Thank you for making people feel welcomed,
+      for encouraging us, for sharing your faith
+      and for reminding us that love can be found
+      in the smallest acts of kindness.
+
+      Sometimes, people who spend so much time
+      caring for others forget just how special
+      they are themselves.
+
+      We hope today reminds you that you are seen,
+      appreciated, cherished and loved.
+
+      May God bless your health, your family,
+      your ministry and every dream in your heart.
+
+      May He give you strength when you are tired,
+      peace when life feels overwhelming,
+      and countless reasons to smile.
+
+      <br><br>
+
+      <b style="color:#b77888">
+        You have been a light in our lives.
+        Today, we celebrate the light in you. ♡
+      </b>
+
+      <br><br>
+
+      Happy Birthday,Guri!
+
+    </div>
+
+    <!-- PERSONAL MESSAGE -->
+
+    <div style="text-align:left;margin:25px 0">
+
+      <div class="label" style="text-align:center">
+        A personal message
+      </div>
+
+      <h2 style="text-align:center;font-size:29px">
+        A little note from the heart 💌
+      </h2>
+
+      <p style="text-align:center">
+        Thank you Guri for being with me on the toughest time
+      </p>
+
+      <textarea id="note"
+        placeholder="Dear Guri,
+
+I just want you to know how grateful I am for all the advice, words,
+help and all the time you spend for me and listening to my stories 
+
+Thank you for being patient with me and all of us 
+Thank you for all the prayer, Thank you for always praying for us ❤️"></textarea>
+
+      <button style="width:100%;margin-top:15px"
+        onclick="revealMessage()">
+        REVEAL M]Y MESSAGE ♡
+      </button>
+
+      <div id="personalMessage"></div>
+
+    </div>
+
+    <div style="background:#f9ebed;padding:23px;border-radius:17px">
+      <div class="label">A birthday blessing</div>
+
+      <p style="font-family:'Playfair Display';font-size:23px;font-style:italic">
+        "The Lord bless you and keep you;
+        the Lord make His face shine on you
+        and be gracious to you."
+      </p>
+
+      <p class="small">NUMBERS 6:24–25</p>
+    </div>
+
+    <div class="flower" style="margin-top:25px">
+      🌸 💗 🌷
+    </div>
+
+    <h2>We love and appreciate you!</h2>
+
+    <button onclick="celebrate()">
+      CELEBRATE AGAIN 🎉
+    </button>
+
+    <footer>
+      Made with love, faith and gratitude.<br>
+      Happy Birthday, Guri ♡
+    </footer>
+
+  </div>
+</section>
+
+<script>
+
+// =============================
+// GAME SETTINGS
+// =============================
+
+const map = [
+"#############",
+"#...........#",
+"#.#.#.###.#.#",
+"#.#.........#",
+"#.###.#.##..#",
+"#...........#",
+"###.###.#.#.#",
+"#...........#",
+"#.#...#.#.#.#",
+"#...........#",
+"#############"
+];
+
+const initialTreasures = [
+ [2,1],[5,1],[9,1],[11,3],
+ [3,3],[1,7],[7,9],[11,9]
+];
+
+const initialClouds = [
+ [5,5],[9,7]
+];
+
+let player = {x:1,y:1};
+let treasures = [];
+let clouds = [];
+let collected = 0;
+let lives = 3;
+let running = false;
+let cloudTimer = null;
+let cloudDirection = 1;
+
+const messages = [
+ "A little kindness can change someone's day. ❤️",
+ "Your light makes the world brighter! ✨",
+ "Love is the greatest treasure. 💗",
+ "Keep spreading joy wherever you go! 🌷",
+ "You are a blessing to others! 🕊️"
+];
+
+function showScreen(id) {
+ document.querySelectorAll('.screen').forEach(s=>{
+   s.classList.remove('active');
+ });
+ document.getElementById(id).classList.add('active');
+ window.scrollTo(0,0);
+}
+
+function isWall(x,y) {
+ return !map[y] || map[y][x] !== '.';
+}
+
+// =============================
+// START GAME
+// =============================
+
+function startGame() {
+ clearInterval(cloudTimer);
+
+ player={x:1,y:1};
+ treasures=initialTreasures.map(t=>[...t]);
+ clouds=initialClouds.map(c=>[...c]);
+ collected=0;
+ lives=3;
+ running=true;
+ cloudDirection=1;
+
+ document.getElementById('score').textContent=
+ '✨ Treasures: 0 / 8';
+
+ document.getElementById('lives').textContent=
+ '❤️ ❤️ ❤️';
+
+ document.getElementById('progressBar').style.width='0%';
+
+ document.getElementById('gameMessage').textContent=
+ 'Your adventure begins here! 🌷';
+
+ showScreen('game');
+ drawBoard();
+
+ cloudTimer=setInterval(moveClouds,1800);
+}
+
+// =============================
+// DRAW GAME
+// =============================
+
+function drawBoard() {
+ const board=document.getElementById('board');
+ board.innerHTML='';
+
+ for(let y=0;y<11;y++) {
+  for(let x=0;x<13;x++) {
+
+   const tile=document.createElement('div');
+   const wall=isWall(x,y);
+
+   tile.className='tile '+(wall?'wall':'floor');
+
+   if(wall) {
+     tile.textContent='✿';
+   } else if(player.x===x && player.y===y) {
+     tile.textContent='🕊️';
+   } else if(clouds.some(c=>c[0]===x && c[1]===y)) {
+     tile.textContent='☁️';
+   } else if(treasures.some(t=>t[0]===x && t[1]===y)) {
+     const index=initialTreasures.findIndex(
+       t=>t[0]===x && t[1]===y
+     );
+     tile.textContent=index%2===0?'✝️':'💗';
+   }
+
+   board.appendChild(tile);
+  }
+ }
+}
+
+// =============================
+// PLAYER MOVEMENT
+// =============================
+
+function movePlayer(dx,dy) {
+ if(!running) return;
+
+ const nx=player.x+dx;
+ const ny=player.y+dy;
+
+ if(isWall(nx,ny)) return;
+
+ if(clouds.some(c=>c[0]===nx && c[1]===ny)) {
+   loseLife();
+   return;
+ }
+
+ player.x=nx;
+ player.y=ny;
+
+ const index=treasures.findIndex(
+  t=>t[0]===nx && t[1]===ny
+ );
+
+ if(index!==-1) {
+   treasures.splice(index,1);
+   collected++;
+
+   document.getElementById('score').textContent=
+    '✨ Treasures: '+collected+' / 8';
+
+   document.getElementById('progressBar').style.width=
+    (collected/8*100)+'%';
+
+   document.getElementById('gameMessage').textContent=
+    messages[(collected-1)%messages.length];
+ }
+
+ drawBoard();
+
+ if(collected===8) {
+   winGame();
+ }
+}
+
+// =============================
+// CLOUDS
+// =============================
+
+function moveClouds() {
+ if(!running) return;
+
+ cloudDirection*=-1;
+
+ clouds.forEach((cloud,i)=>{
+   let nx=cloud[0]+cloudDirection;
+   let ny=cloud[1];
+
+   if(isWall(nx,ny) ||
+      treasures.some(t=>t[0]===nx&&t[1]===ny) ||
+      clouds.some((c,j)=>j!==i&&c[0]===nx&&c[1]===ny)) {
+      return;
+   }
+
+   if(player.x===nx && player.y===ny) {
+     loseLife();
+     return;
+   }
+
+   cloud[0]=nx;
+ });
+
+ drawBoard();
+}
+
+// =============================
+// LIVES
+// =============================
+
+function loseLife() {
+ if(!running)return;
+
+ lives--;
+
+ document.getElementById('lives').textContent=
+ '❤️ '.repeat(lives)+'♡ '.repeat(3-lives);
+
+ document.getElementById('gameMessage').textContent=
+ 'A little cloud got in your way. Keep going! ☁️';
+
+ if(lives<=0) {
+   running=false;
+   clearInterval(cloudTimer);
+   setTimeout(()=>showScreen('gameover'),500);
+   return;
+ }
+
+ player={x:1,y:1};
+ drawBoard();
+}
+
+// =============================
+// WIN
+// =============================
+
+function winGame() {
+ running=false;
+ clearInterval(cloudTimer);
+
+ document.getElementById('gameMessage').textContent=
+ 'You found every blessing! ❤️';
+
+ setTimeout(()=>{
+   showScreen('ending');
+   celebrate();
+ },600);
+}
+
+// =============================
+// MOBILE SWIPE
+// =============================
+
+let touchStartX=0;
+let touchStartY=0;
+
+const board=document.getElementById('board');
+
+board.addEventListener('touchstart',e=>{
+ touchStartX=e.changedTouches[0].clientX;
+ touchStartY=e.changedTouches[0].clientY;
+},{passive:true});
+
+board.addEventListener('touchend',e=>{
+ const dx=e.changedTouches[0].clientX-touchStartX;
+ const dy=e.changedTouches[0].clientY-touchStartY;
+
+ if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;
+
+ if(Math.abs(dx)>Math.abs(dy)) {
+   movePlayer(dx>0?1:-1,0);
+ } else {
+   movePlayer(0,dy>0?1:-1);
+ }
+},{passive:true});
+
+// KEYBOARD
+
+document.addEventListener('keydown',e=>{
+ const keys={
+ ArrowUp:[0,-1],
+ ArrowDown:[0,1],
+ ArrowLeft:[-1,0],
+ ArrowRight:[1,0]
+ };
+
+ if(keys[e.key]) {
+   e.preventDefault();
+   movePlayer(...keys[e.key]);
+ }
+});
+
+// =============================
+// PERSONAL BIRTHDAY MESSAGE
+// =============================
+
+function revealMessage() {
+ const input=document.getElementById('note');
+ const output=document.getElementById('personalMessage');
+
+ const value=input.value.trim();
+
+ if(!value) {
+   alert('Write a little message from your heart first! ❤️');
+   return;
+ }
+
+ output.textContent=value;
+ output.style.display='block';
+ input.style.display='none';
+
+ celebrate();
+
+ output.scrollIntoView({
+   behavior:'smooth',
+   block:'center'
+ });
+}
+
+// =============================
+// MUSIC
+// =============================
+
+function toggleMusic() {
+ const audio=document.getElementById('worship');
+ const button=document.getElementById('musicButton');
+
+ if(audio.paused) {
+   audio.play().then(()=>{
+     button.textContent='♫ Pause worship';
+   }).catch(()=>{
+     alert('Please upload worship.mp3 alongside index.html first.');
+   });
+ } else {
+   audio.pause();
+   button.textContent='♫ Play worship';
+ }
+}
+
+// =============================
+// CELEBRATION
+// =============================
+
+function celebrate() {
+ const symbols=['🌸','💗','✨','🎉','🕊️','🌷','♡'];
+
+ for(let i=0;i<60;i++) {
+   const el=document.createElement('div');
+   el.className='confetti';
+
+   el.textContent=symbols[
+     Math.floor(Math.random()*symbols.length)
+   ];
+
+   el.style.left=Math.random()*100+'vw';
+   el.style.fontSize=(18+Math.random()*18)+'px';
+
+   document.body.appendChild(el);
+
+   el.animate(
+     [
+       {transform:'translateY(0) rotate(0deg)',opacity:1},
+       {transform:'translateY(110vh) rotate(600deg)',opacity:0}
+     ],
+     {
+       duration:2500+Math.random()*2500,
+       easing:'linear'
+     }
+   );
+
+   setTimeout(()=>el.remove(),5500);
+ }
+}
+
+</script>
+
+</body>
+</html>
